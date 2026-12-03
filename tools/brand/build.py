@@ -28,12 +28,16 @@ GOFUN = "#FFFFFC"
 INK = "#0E0E10"
 MUTED = "#A1A1AA"
 
-# The nib, in its own drawing space: a cylinder of N disks over a pointed nib.
-RX, RY, TOP = 120, 32, 140
-SEG, N, GROOVE = 44, 3, 13
-LIGHT_R, LIGHT_K = 11, 0.55
-TIP = 440
-CYL = TOP + SEG * N - SEG + 44
+# The pencil, in its own drawing space: a barrel of N disks over a sharpened point.
+RX, RY, TOP = 90, 24, 140
+SEG, N, GROOVE = 68, 3, 13
+LIGHT_R, LIGHT_K = 8, 0.55
+BOTTOM = TOP + SEG * N
+CONE, LEAD = 135, 50
+CUT = 1
+TIP_R = 14
+TIP = BOTTOM + CONE
+ANGLE = 35
 
 FILL = 353  # the mark's rendered bounding box, in the 512 frame (69%)
 
@@ -53,44 +57,116 @@ FRAME = (
 SQUARE = BACKGROUND + '<rect width="512" height="512" fill="url(#bg)"/>'
 
 
-def nib():
-    body = (
-        f"M{256 - RX} {TOP} V{CYL} C{256 - RX} {CYL + 64} 192 {TIP - 60} 256 {TIP} "
-        f"C320 {TIP - 60} {256 + RX} {CYL + 64} {256 + RX} {CYL} V{TOP} Z"
+def pencil():
+    # Drawn as a cylinder on a cone, seen from the lid's side: every circle across the
+    # pencil is an ellipse in the lid's proportion, and the point's sides are the lines
+    # from the tip tangent to them all. So the barrel's end and the lead's edge curve
+    # like the lid, and the outline follows the end ellipse from the barrel's side down
+    # to where the point's side leaves it.
+    def section(y):
+        # The ellipse across the point at height y: its half-width and half-height.
+        a = RX * (TIP - y) / CONE
+        return a, RY * a / RX
+
+    def tangent(y):
+        # Where the point's side touches the section at height y (its left half).
+        a, b = section(y)
+        d = TIP - y
+        return -a * math.sqrt(1 - (b / d) ** 2), y + b * b / d
+
+    tx, ty = tangent(BOTTOM)
+    run = TIP - ty
+
+    ux, uy = -tx, run
+    ul = math.hypot(ux, uy)
+    ux, uy = ux / ul, uy / ul
+
+    def cut(y):
+        # Below a tangent point, the band between a section's curve and the side thins
+        # to nothing, and small sizes render it as a speck of the lower color climbing
+        # the outline. The upper color runs on down the side instead, CUT at the
+        # barrel's scale, and meets the curve straight across the band.
+        a, b = section(y)
+        t_x, t_y = tangent(y)
+        c = CUT * a / RX
+        p_x, p_y = t_x + c * ux, t_y + c * uy
+
+        def gap(k):
+            x, yy = p_x + k * uy, p_y - k * ux
+            return yy - (y + b * math.sqrt(max(0.0, 1 - (x / a) ** 2))), x, yy
+
+        lo, hi = 0.0, 4 * c
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if gap(mid)[0] > 0:
+                lo = mid
+            else:
+                hi = mid
+        _, q_x, q_y = gap(lo)
+        return (t_x, t_y), (p_x, p_y), (q_x, q_y), a, b
+
+    def pt(x, y):
+        return f"{256 + x:.2f} {y:.2f}"
+
+    (t, p, q, _, _) = cut(BOTTOM)
+    barrel = (
+        f"M{256 - RX} {TOP} V{BOTTOM} A{RX} {RY} 0 0 0 {pt(*t)} L{pt(*p)} L{pt(*q)} "
+        f"A{RX} {RY} 0 0 0 {pt(-q[0], q[1])} L{pt(-p[0], p[1])} L{pt(-t[0], t[1])} "
+        f"A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM} V{TOP} Z"
+    )
+    lead_y = TIP - LEAD
+    (lt, lp, lq, la, lb) = cut(lead_y)
+    # The point ends in an arc tangent to both sides, softened the way a used pencil
+    # wears; a larger radius eats into the gold lead.
+    theta = math.atan2(-tx, run)
+    px = TIP_R * math.cos(theta)
+    py = TIP - TIP_R * math.cos(theta) ** 2 / math.sin(theta)
+    lead = (
+        f"M{pt(*lp)} L{pt(*lq)} A{la:.2f} {lb:.2f} 0 0 0 {pt(-lq[0], lq[1])} "
+        f"L{pt(-lp[0], lp[1])} L{pt(px, py)} A{TIP_R} {TIP_R} 0 0 1 {pt(-px, py)} Z"
+    )
+    # Each lower shape runs on under the one drawn over it, never edge to edge: two
+    # anti-aliased edges on one line let the background show through as a seam. The
+    # wood takes the outline only between the two cuts, and turns inward under the
+    # gold beyond them. Under the lead it follows the lead's own corners, then a
+    # deeper arc between them: a straight edge inward from the side passes above the
+    # ellipse's steep end, leaving a sliver of background showing between the colors.
+    wood = (
+        f"M{pt(*p)} L{256 - RX + 30} {BOTTOM - 6} H{256 + RX - 30} L{pt(-p[0], p[1])} "
+        f"L{pt(-lp[0], lp[1])} L{pt(-lq[0], lq[1])} A{la:.2f} {lb + 3:.2f} 0 0 1 "
+        f"{pt(*lq)} L{pt(*lp)} Z"
     )
 
     def groove(y):
-        # The band between two parallel arcs: its ends stand on the cylinder's
-        # sides, where a stroked arc would end in caps sticking out past them.
+        # The band between two parallel arcs, run on flat past the cylinder's sides
+        # and clipped there: a band ending on the outline leaves the gold's
+        # anti-aliased edge showing at its ends, where the groove goes on round the back.
         return (
-            f"M{256 - RX} {y} A{RX} {RY} 0 0 0 {256 + RX} {y} L{256 + RX} {y + GROOVE} "
-            f"A{RX} {RY} 0 0 1 {256 - RX} {y + GROOVE} Z"
+            f"M{256 - RX - 8} {y} H{256 - RX} A{RX} {RY} 0 0 0 {256 + RX} {y} H{256 + RX + 8} "
+            f"V{y + GROOVE} H{256 + RX} A{RX} {RY} 0 0 1 {256 - RX} {y + GROOVE} "
+            f"H{256 - RX - 8} Z"
         )
 
-    cuts = (
-        "".join(f'<path d="{groove(TOP + SEG * i - GROOVE / 2)}"/>' for i in range(1, N + 1))
-        # The slit runs through the point, splitting it into two tines.
-        + f'<path d="M{256 - 6} {TIP - 66} H{256 + 6} V{TIP + 20} H{256 - 6} Z"/>'
-        + f'<circle cx="256" cy="{TIP - 66}" r="6"/>'
-        + f'<circle cx="256" cy="{TIP - 84}" r="17"/>'
-    )
-    # The gold is cut where the grooves, slit and hole are, so no gold edge
-    # shows through their anti-aliased rims.
+    cuts = "".join(f'<path d="{groove(TOP + SEG * i - GROOVE / 2)}"/>' for i in range(1, N))
+    # The gold is cut where the grooves are, so no gold edge shows through
+    # their anti-aliased rims.
     out = (
-        f'<defs><clipPath id="nib-body"><path d="{body}"/></clipPath>'
-        '<mask id="nib-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
+        f'<path d="{wood}" fill="{GOFUN}"/>'
+        f'<path d="{lead}" fill="{GOLD}"/>'
+        f'<defs><clipPath id="barrel"><path d="{barrel}"/></clipPath>'
+        '<mask id="barrel-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
         f'<rect width="512" height="600" fill="#fff"/><g fill="#000">{cuts}</g></mask></defs>'
-        f'<path d="{body}" fill="{GOLD}" mask="url(#nib-cuts)"/>'
-        f'<g clip-path="url(#nib-body)" fill="{INK}">{cuts}</g>'
+        f'<path d="{barrel}" fill="{GOLD}" mask="url(#barrel-cuts)"/>'
+        f'<g clip-path="url(#barrel)" fill="{INK}">{cuts}</g>'
         f'<ellipse cx="256" cy="{TOP}" rx="{RX}" ry="{RY}" fill="{GOFUN}"/>'
     )
     x = 256 + RX * LIGHT_K
     sag = RY * math.sqrt(1 - LIGHT_K ** 2)
     for j in range(N):
         # Centered in the disk's visible face: below the lid or the groove
-        # above, above the next groove.
+        # above, above the next groove or the barrel's end.
         top = (TOP if j == 0 else TOP + SEG * j + GROOVE / 2) + sag
-        bottom = TOP + SEG * (j + 1) - GROOVE / 2 + sag
+        bottom = (BOTTOM if j == N - 1 else TOP + SEG * (j + 1) - GROOVE / 2) + sag
         out += f'<circle cx="{x:.1f}" cy="{(top + bottom) / 2:.1f}" r="{LIGHT_R}" fill="{GOFUN}"/>'
     return out
 
@@ -104,12 +180,12 @@ def raster(*args):
 
 def mark():
     art = (
-        '<g transform="translate(300 300) rotate(45) scale(.8) '
-        f'translate(-256 -{TIP})">{nib()}</g>'
+        f'<g transform="translate(300 300) rotate({ANGLE}) scale(.8) '
+        f'translate(-256 -{TIP})">{pencil()}</g>'
     )
-    # Size by the rendered bounding box, then center on the area centroid: at
-    # 45° the point fills the box's bottom-left corner while the round lid
-    # leaves the top-right one empty, so the box's center sits off the mass.
+    # Size by the rendered bounding box, then center on the area centroid: tilted,
+    # the point fills the box's bottom-left corner while the round lid leaves
+    # the top-right one empty, so the box's center sits off the mass.
     x, y, w, h = json.loads(raster("bbox", art))
     scale = min(FILL / w, FILL / h)
     sized = (

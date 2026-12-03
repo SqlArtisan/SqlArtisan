@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   stops indexing `tools/`, whose maintainer scripts and brand-build steps
   are not usage documentation.
 
+### Build
+- Every package's icon, the README banner and the logos show a new mark: a
+  short pencil whose barrel is the database's stacked disks, sharpened to a
+  gold point, in place of the fountain-pen nib.
+
 ## [1.0.0-rc.4] - 2026-11-26
 ### Build
 - The repository moved to the `SqlArtisan` organization, at
