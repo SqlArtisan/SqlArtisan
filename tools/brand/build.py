@@ -34,6 +34,7 @@ SEG, N, GROOVE = 68, 3, 13
 LIGHT_R, LIGHT_K = 8, 0.55
 BOTTOM = TOP + SEG * N
 CONE, LEAD = 135, 50
+COLLAR = 4
 TIP_R = 14
 TIP = BOTTOM + CONE
 ANGLE = 35
@@ -84,9 +85,18 @@ def pencil():
     point = (f"L{256 + px:.2f} {py:.2f} A{TIP_R} {TIP_R} 0 0 1 {256 - px:.2f} {py:.2f} Z")
     # The gold is cut where the grooves are, so no gold edge shows through
     # their anti-aliased rims.
+    wood = (
+        f"M{256 - tx:.2f} {BOTTOM + ty:.2f} A{RX} {RY} 0 0 0 {256 + tx:.2f} "
+        f"{BOTTOM + ty:.2f} {point}"
+    )
     out = (
-        f'<path d="M{256 - tx:.2f} {BOTTOM + ty:.2f} A{RX} {RY} 0 0 0 {256 + tx:.2f} '
-        f'{BOTTOM + ty:.2f} {point}" fill="{GOFUN}"/>'
+        f'<path d="{wood}" fill="{GOFUN}"/>'
+        # Where the sides meet the barrel's end, the wood between them and the
+        # curve thins to a sliver that small sizes render as a white speck; a
+        # gold collar inside the wood covers it without moving the outline.
+        f'<defs><clipPath id="wood"><path d="{wood}"/></clipPath></defs>'
+        f'<path d="M{256 - RX} {BOTTOM} A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM}" fill="none" '
+        f'stroke="{GOLD}" stroke-width="{2 * COLLAR}" clip-path="url(#wood)"/>'
         f'<path d="M{256 - half:.1f} {TIP - LEAD} H{256 + half:.1f} {point}" fill="{GOLD}"/>'
         f'<defs><clipPath id="barrel"><path d="{barrel}"/></clipPath>'
         '<mask id="barrel-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
