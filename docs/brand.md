@@ -212,7 +212,7 @@ so no viewer needs the font.
 |---|---|
 | Frame | 512 grid, corner radius 104, a 10-unit edge inside the square |
 | Pencil | 35°; its bounding box is 69% of the frame; its area centroid sits on the frame's center |
-| Pencil body | A barrel of radius 90 (lid ellipse 90 × 24) holding three 68-unit disks, divided by 13-unit black grooves — each the band between two parallel arcs, so its ends stand on the barrel's sides as it turns out of sight; each disk's light has radius 8, at 55% of the radius to the right, centered in the disk's visible face; a 135-unit sharpened cone from the barrel's edges, its last 50 units the gold lead, ending in a radius-14 arc tangent to both sides; the barrel's end curves down from its edges more shallowly than those sides, so the wood opens as a wedge at each edge rather than thinning to a sliver that small sizes render as a white speck |
+| Pencil body | A barrel of radius 90 (lid ellipse 90 × 24) holding three 68-unit disks, divided by 13-unit black grooves — each the band between two parallel arcs, so its ends stand on the barrel's sides as it turns out of sight; each disk's light has radius 8, at 55% of the radius to the right, centered in the disk's visible face; a 135-unit sharpened cone from the barrel's edges, its last 50 units the gold lead, ending in a radius-14 arc tangent to both sides; the barrel's end is the same ellipse as its lid, clipped to the pencil's outline, so the paint runs a little way down the point at each edge and meets the wood where the ellipse crosses the side |
 | Lockup | The wordmark's capitals stand 52% of the icon's height, a quarter of that height from it |
 | Social preview | 1280 × 640; the pencil 330 units wide; wordmark capitals 84, tagline capitals 34 |
 

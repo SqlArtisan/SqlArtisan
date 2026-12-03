@@ -34,7 +34,6 @@ SEG, N, GROOVE = 68, 3, 13
 LIGHT_R, LIGHT_K = 8, 0.55
 BOTTOM = TOP + SEG * N
 CONE, LEAD = 135, 50
-END_DIP = 48
 TIP_R = 14
 TIP = BOTTOM + CONE
 ANGLE = 35
@@ -58,12 +57,12 @@ SQUARE = BACKGROUND + '<rect width="512" height="512" fill="url(#bg)"/>'
 
 
 def pencil():
-    # The barrel's end is the curve where the paint stops on the sharpened wood: it
-    # leaves the barrel's edges heading inward more shallowly than the point's sides,
-    # so the wood opens as a wedge there. An end tangent to the sides (the barrel's
-    # own ellipse) thins the wood to a sliver that small sizes render as a speck.
-    end = f"Q256 {BOTTOM + END_DIP} {256 + RX} {BOTTOM}"
-    barrel = f"M{256 - RX} {TOP} V{BOTTOM} {end} V{TOP} Z"
+    # The barrel's end is the same ellipse as its lid. Below its widest points it
+    # bulges past the point's sides, so the gold is clipped to the pencil's outline
+    # there: the paint runs a little way down the point at each edge and meets the
+    # wood where the ellipse crosses the side, at an angle rather than in a sliver.
+    barrel = f"M{256 - RX} {TOP} V{BOTTOM} A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM} V{TOP} Z"
+    outline = f"M{256 - RX} 0 V{BOTTOM} L256 {TIP} L{256 + RX} {BOTTOM} V0 Z"
 
     def groove(y):
         # The band between two parallel arcs: its ends stand on the cylinder's
@@ -83,13 +82,25 @@ def pencil():
     px = TIP_R * math.cos(theta)
     py = TIP - TIP_R * math.cos(theta) ** 2 / math.sin(theta)
     half = side(TIP - LEAD)
+    # Where the end ellipse crosses the point's side, by bisection.
+    lo, hi = 0.0, RY
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if math.sqrt(1 - (mid / RY) ** 2) > 1 - mid / CONE:
+            lo = mid
+        else:
+            hi = mid
+    cy = lo
+    cx = side(BOTTOM + cy)
     # Each lower shape runs on under the one drawn over it, never edge to edge: two
     # anti-aliased edges on one line let the background show through as a seam.
+    # From the crossing the wood turns inward under the gold, off the outline.
     under = 6
     wood = (
-        f"M{256 - RX + 2} {BOTTOM - under} H{256 + RX - 2} L{256 + RX} {BOTTOM} "
+        f"M{256 - cx:.2f} {BOTTOM + cy:.2f} L{256 - RX + 20} {BOTTOM - under} "
+        f"H{256 + RX - 20} L{256 + cx:.2f} {BOTTOM + cy:.2f} "
         f"L{256 + side(TIP - LEAD + under):.2f} {TIP - LEAD + under} "
-        f"H{256 - side(TIP - LEAD + under):.2f} L{256 - RX} {BOTTOM} Z"
+        f"H{256 - side(TIP - LEAD + under):.2f} Z"
     )
     # The gold is cut where the grooves are, so no gold edge shows through
     # their anti-aliased rims.
@@ -98,10 +109,12 @@ def pencil():
         f'<path d="M{256 - half:.2f} {TIP - LEAD} H{256 + half:.2f} L{256 + px:.2f} {py:.2f} '
         f'A{TIP_R} {TIP_R} 0 0 1 {256 - px:.2f} {py:.2f} Z" fill="{GOLD}"/>'
         f'<defs><clipPath id="barrel"><path d="{barrel}"/></clipPath>'
+        f'<clipPath id="outline"><path d="{outline}"/></clipPath>'
         '<mask id="barrel-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
         f'<rect width="512" height="600" fill="#fff"/><g fill="#000">{cuts}</g></mask></defs>'
+        f'<g clip-path="url(#outline)">'
         f'<path d="{barrel}" fill="{GOLD}" mask="url(#barrel-cuts)"/>'
-        f'<g clip-path="url(#barrel)" fill="{INK}">{cuts}</g>'
+        f'<g clip-path="url(#barrel)" fill="{INK}">{cuts}</g></g>'
         f'<ellipse cx="256" cy="{TOP}" rx="{RX}" ry="{RY}" fill="{GOFUN}"/>'
     )
     x = 256 + RX * LIGHT_K
