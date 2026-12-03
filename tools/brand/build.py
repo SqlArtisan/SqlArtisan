@@ -69,13 +69,17 @@ def pencil():
         )
 
     cuts = "".join(f'<path d="{groove(TOP + SEG * i - GROOVE / 2)}"/>' for i in range(1, N))
+    # The point's sides are tangent to the barrel's end ellipse; drawn from its
+    # widest points instead, they cut inside the curve and leave a notch.
+    ty = RY ** 2 / CONE
+    tx = RX * math.sqrt(1 - (RY / CONE) ** 2)
     # The lead continues the wood's sides, so the point keeps one straight outline.
-    half = RX * LEAD / CONE
+    half = tx * LEAD / (CONE - ty)
     # The gold is cut where the grooves are, so no gold edge shows through
     # their anti-aliased rims.
     out = (
-        f'<path d="M{256 - RX} {BOTTOM} A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM} L256 {TIP} Z" '
-        f'fill="{GOFUN}"/>'
+        f'<path d="M{256 - tx:.2f} {BOTTOM + ty:.2f} A{RX} {RY} 0 0 0 {256 + tx:.2f} '
+        f'{BOTTOM + ty:.2f} L256 {TIP} Z" fill="{GOFUN}"/>'
         f'<path d="M{256 - half:.1f} {TIP - LEAD} H{256 + half:.1f} L256 {TIP} Z" fill="{GOLD}"/>'
         f'<defs><clipPath id="barrel"><path d="{barrel}"/></clipPath>'
         '<mask id="barrel-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
