@@ -34,7 +34,6 @@ SEG, N, GROOVE = 68, 3, 13
 LIGHT_R, LIGHT_K = 8, 0.55
 BOTTOM = TOP + SEG * N
 CONE, LEAD = 135, 50
-COLLAR = 4
 TIP_R = 14
 TIP = BOTTOM + CONE
 ANGLE = 35
@@ -58,9 +57,12 @@ SQUARE = BACKGROUND + '<rect width="512" height="512" fill="url(#bg)"/>'
 
 
 def pencil():
-    barrel = (
-        f"M{256 - RX} {TOP} V{BOTTOM} A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM} V{TOP} Z"
-    )
+    # The barrel's end is the curve where the paint stops on the sharpened wood: it
+    # leaves the barrel's edges heading inward more shallowly than the point's sides,
+    # so the wood opens as a wedge there. An end tangent to the sides (the barrel's
+    # own ellipse) thins the wood to a sliver that small sizes render as a speck.
+    end = f"Q256 {BOTTOM + 2 * RY} {256 + RX} {BOTTOM}"
+    barrel = f"M{256 - RX} {TOP} V{BOTTOM} {end} V{TOP} Z"
 
     def groove(y):
         # The band between two parallel arcs: its ends stand on the cylinder's
@@ -70,34 +72,30 @@ def pencil():
             f"A{RX} {RY} 0 0 1 {256 - RX} {y + GROOVE} Z"
         )
 
+    def side(y):
+        return RX * (TIP - y) / CONE
+
     cuts = "".join(f'<path d="{groove(TOP + SEG * i - GROOVE / 2)}"/>' for i in range(1, N))
-    # The point's sides are tangent to the barrel's end ellipse; drawn from its
-    # widest points instead, they cut inside the curve and leave a notch.
-    ty = RY ** 2 / CONE
-    tx = RX * math.sqrt(1 - (RY / CONE) ** 2)
-    # The lead continues the wood's sides, so the point keeps one straight outline.
-    half = tx * LEAD / (CONE - ty)
     # The point ends in an arc tangent to both sides, softened the way a used pencil
     # wears; a larger radius eats into the gold lead.
-    theta = math.atan2(tx, CONE - ty)
+    theta = math.atan2(RX, CONE)
     px = TIP_R * math.cos(theta)
     py = TIP - TIP_R * math.cos(theta) ** 2 / math.sin(theta)
-    point = (f"L{256 + px:.2f} {py:.2f} A{TIP_R} {TIP_R} 0 0 1 {256 - px:.2f} {py:.2f} Z")
+    half = side(TIP - LEAD)
+    # Each lower shape runs on under the one drawn over it, never edge to edge: two
+    # anti-aliased edges on one line let the background show through as a seam.
+    under = 6
+    wood = (
+        f"M{256 - RX + 2} {BOTTOM - under} H{256 + RX - 2} L{256 + RX} {BOTTOM} "
+        f"L{256 + side(TIP - LEAD + under):.2f} {TIP - LEAD + under} "
+        f"H{256 - side(TIP - LEAD + under):.2f} L{256 - RX} {BOTTOM} Z"
+    )
     # The gold is cut where the grooves are, so no gold edge shows through
     # their anti-aliased rims.
-    wood = (
-        f"M{256 - tx:.2f} {BOTTOM + ty:.2f} A{RX} {RY} 0 0 0 {256 + tx:.2f} "
-        f"{BOTTOM + ty:.2f} {point}"
-    )
     out = (
         f'<path d="{wood}" fill="{GOFUN}"/>'
-        # Where the sides meet the barrel's end, the wood between them and the
-        # curve thins to a sliver that small sizes render as a white speck; a
-        # gold collar inside the wood covers it without moving the outline.
-        f'<defs><clipPath id="wood"><path d="{wood}"/></clipPath></defs>'
-        f'<path d="M{256 - RX} {BOTTOM} A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM}" fill="none" '
-        f'stroke="{GOLD}" stroke-width="{2 * COLLAR}" clip-path="url(#wood)"/>'
-        f'<path d="M{256 - half:.1f} {TIP - LEAD} H{256 + half:.1f} {point}" fill="{GOLD}"/>'
+        f'<path d="M{256 - half:.2f} {TIP - LEAD} H{256 + half:.2f} L{256 + px:.2f} {py:.2f} '
+        f'A{TIP_R} {TIP_R} 0 0 1 {256 - px:.2f} {py:.2f} Z" fill="{GOLD}"/>'
         f'<defs><clipPath id="barrel"><path d="{barrel}"/></clipPath>'
         '<mask id="barrel-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
         f'<rect width="512" height="600" fill="#fff"/><g fill="#000">{cuts}</g></mask></defs>'
