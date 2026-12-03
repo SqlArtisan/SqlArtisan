@@ -34,6 +34,7 @@ SEG, N, GROOVE = 68, 3, 13
 LIGHT_R, LIGHT_K = 8, 0.55
 BOTTOM = TOP + SEG * N
 CONE, LEAD = 135, 50
+SHOULDER_R = 60
 TIP_R = 14
 TIP = BOTTOM + CONE
 ANGLE = 35
@@ -57,12 +58,22 @@ SQUARE = BACKGROUND + '<rect width="512" height="512" fill="url(#bg)"/>'
 
 
 def pencil():
-    # The barrel's end is the same ellipse as its lid. Below its widest points it
-    # bulges past the point's sides, so the gold is clipped to the pencil's outline
-    # there: the paint runs a little way down the point at each edge and meets the
-    # wood where the ellipse crosses the side, at an angle rather than in a sliver.
+    # The barrel's end is the same ellipse as its lid, and the outline rounds from
+    # the barrel's side into the point's side over an arc tangent to both. Below its
+    # widest points the ellipse bulges past that shoulder, so the gold is clipped to
+    # the outline: the paint follows the shoulder's curve a little way down and meets
+    # the wood where the ellipse crosses it, at an angle rather than in a sliver.
     barrel = f"M{256 - RX} {TOP} V{BOTTOM} A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM} V{TOP} Z"
-    outline = f"M{256 - RX} 0 V{BOTTOM} L256 {TIP} L{256 + RX} {BOTTOM} V0 Z"
+    theta = math.atan2(RX, CONE)  # the point's half-angle
+    reach = SHOULDER_R * math.tan(theta / 2)  # the shoulder's tangent length
+    sx, sy = RX - reach * math.sin(theta), BOTTOM + reach * math.cos(theta)
+    shoulder_top = BOTTOM - reach
+    outline = (
+        f"M{256 - RX} 0 V{shoulder_top:.2f} "
+        f"A{SHOULDER_R} {SHOULDER_R} 0 0 0 {256 - sx:.2f} {sy:.2f} L256 {TIP} "
+        f"L{256 + sx:.2f} {sy:.2f} A{SHOULDER_R} {SHOULDER_R} 0 0 0 {256 + RX} {shoulder_top:.2f} "
+        "V0 Z"
+    )
 
     def groove(y):
         # The band between two parallel arcs: its ends stand on the cylinder's
@@ -78,38 +89,44 @@ def pencil():
     cuts = "".join(f'<path d="{groove(TOP + SEG * i - GROOVE / 2)}"/>' for i in range(1, N))
     # The point ends in an arc tangent to both sides, softened the way a used pencil
     # wears; a larger radius eats into the gold lead.
-    theta = math.atan2(RX, CONE)
     px = TIP_R * math.cos(theta)
     py = TIP - TIP_R * math.cos(theta) ** 2 / math.sin(theta)
     half = side(TIP - LEAD)
-    # Where the end ellipse crosses the point's side, by bisection.
-    lo, hi = 0.0, RY
+
+    def below_end(phi):
+        # How far the shoulder's point at angle phi sits below the end ellipse.
+        x = -RX + SHOULDER_R + SHOULDER_R * math.cos(phi)
+        y = shoulder_top + SHOULDER_R * math.sin(phi)
+        return y - (BOTTOM + RY * math.sqrt(max(0.0, 1 - (x / RX) ** 2))), x, y
+
+    # Where the end ellipse crosses the shoulder, by bisection along its arc.
+    lo, hi = math.pi - theta, math.pi
     for _ in range(60):
         mid = (lo + hi) / 2
-        if math.sqrt(1 - (mid / RY) ** 2) > 1 - mid / CONE:
+        if below_end(mid)[0] > 0:
             lo = mid
         else:
             hi = mid
-    cy = lo
-    cx = side(BOTTOM + cy)
+    _, cx, cy = below_end(lo)
+    cx = -cx
     # Each lower shape runs on under the one drawn over it, never edge to edge: two
-    # anti-aliased edges on one line let the background show through as a seam.
-    # From the crossing the wood turns inward under the gold, off the outline.
+    # anti-aliased edges on one line let the background show through as a seam. The
+    # wood meets the outline only below the crossing; above it, it turns inward under
+    # the gold. The outline clips the rest.
     under = 6
     wood = (
-        f"M{256 - cx:.2f} {BOTTOM + cy:.2f} L{256 - RX + 20} {BOTTOM - under} "
-        f"H{256 + RX - 20} L{256 + cx:.2f} {BOTTOM + cy:.2f} "
-        f"L{256 + side(TIP - LEAD + under):.2f} {TIP - LEAD + under} "
-        f"H{256 - side(TIP - LEAD + under):.2f} Z"
+        f"M{256 - RX - 40} {cy:.2f} H{256 - cx:.2f} L{256 - RX + 30} {BOTTOM - under} "
+        f"H{256 + RX - 30} L{256 + cx:.2f} {cy:.2f} H{256 + RX + 40} "
+        f"V{TIP - LEAD + under} H{256 - RX - 40} Z"
     )
     # The gold is cut where the grooves are, so no gold edge shows through
     # their anti-aliased rims.
     out = (
-        f'<path d="{wood}" fill="{GOFUN}"/>'
+        f'<defs><clipPath id="outline"><path d="{outline}"/></clipPath></defs>'
+        f'<path d="{wood}" fill="{GOFUN}" clip-path="url(#outline)"/>'
         f'<path d="M{256 - half:.2f} {TIP - LEAD} H{256 + half:.2f} L{256 + px:.2f} {py:.2f} '
         f'A{TIP_R} {TIP_R} 0 0 1 {256 - px:.2f} {py:.2f} Z" fill="{GOLD}"/>'
         f'<defs><clipPath id="barrel"><path d="{barrel}"/></clipPath>'
-        f'<clipPath id="outline"><path d="{outline}"/></clipPath>'
         '<mask id="barrel-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
         f'<rect width="512" height="600" fill="#fff"/><g fill="#000">{cuts}</g></mask></defs>'
         f'<g clip-path="url(#outline)">'
