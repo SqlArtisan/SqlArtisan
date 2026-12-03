@@ -153,24 +153,30 @@ Derived from the pillars and personality above; each rule names its source.
 
 ## The mark
 
-A fountain-pen nib cut from a database cylinder, held at 45°.
+A pencil whose barrel is a database cylinder, sharpened to a gold point and
+held at 35°.
 
 | Part | Reads as |
 |---|---|
 | The white lid, three stacked disks and a white light on each | the database, drawn as the common database icon draws it |
-| The nib's point, slit and breather hole | writing by hand — the craft |
+| The sharpened wood and the gold lead | writing by hand — the craft |
 
-**Why the pen is the database.** The library is shaped by the database it
+**Why the pencil is the database.** The library is shaped by the database it
 writes for: TableClassGen generates the table classes from the live schema, and
 the analyzer checks queries against what they record. So the mark reads as a
 tool cut to your database's shape.
 
-**Why gold.** Working fountain-pen nibs are gold: a gold nib does not corrode
-in ink and flexes under the hand, so it lasts and writes smoothly — the robust
-and nimble traits in one material — and what it writes stays as written.
-Gold on black also follows maki-e, gold drawn by hand onto black lacquer. The
-gold is the material of a working nib, not ornament, and the story is told
-that way.
+**Why a short pencil.** The barrel keeps the cylinder's straight sides down to
+a straight point, so the mark reads as a sharpened pencil at every size. A
+fountain-pen nib cut from the cylinder rounded off just under the lid and read
+as an acorn; a long, thin barrel reads as the common edit icon. So the barrel
+stays short and thick, three disks, and its tilt is 35° rather than that icon's
+45°.
+
+**Why gold.** The barrel and the lead are one material: what writes the SQL
+is the database itself, so the accent runs from the disks to the point and
+leaves only the sharpened wood between them white. Gold on black also follows
+maki-e, gold drawn by hand onto black lacquer — the craft the name carries.
 
 **Why no glyph.** An asterisk read as `SELECT *`, the wildcard at odds with
 a type-safe library's named columns, and is close to the spark several AI
@@ -183,9 +189,9 @@ wordmark wherever the name is not already beside it.
 
 | Color | Hex | Used for |
 |---|---|---|
-| Gold (黄金) | `#E6B422` | The pen — the one accent |
-| Gofun white (胡粉色) | `#FFFFFC` | The lid, the disks' lights, the wordmark on dark |
-| Lacquer black | `#0E0E10` | The nib's cut lines and the wordmark on light |
+| Gold (黄金) | `#E6B422` | The barrel and the lead — the one accent |
+| Gofun white (胡粉色) | `#FFFFFC` | The lid, the disks' lights, the sharpened wood, the wordmark on dark |
+| Lacquer black | `#0E0E10` | The barrel's grooves and the wordmark on light |
 | Frame shade | `#26262B` → `#0B0B0D` | The frame, top to bottom |
 | Edge | `#3A3A40` | The frame's outline, so the square holds on dark pages |
 | Muted | `#A1A1AA` | Secondary text on black |
@@ -205,14 +211,14 @@ so no viewer needs the font.
 | Element | Value |
 |---|---|
 | Frame | 512 grid, corner radius 104, a 10-unit edge inside the square |
-| Pen | 45°; its bounding box is 69% of the frame; its area centroid sits on the frame's center |
-| Pen body | A cylinder of radius 120 (lid ellipse 120 × 32) holding three 44-unit disks, divided by 13-unit black grooves — each the band between two parallel arcs, so its ends stand on the cylinder's sides as it turns out of sight; each disk's light has radius 11, at 55% of the radius to the right, centered in the disk's visible face; the slit runs through the point, splitting it into two tines |
+| Pencil | 35°; its bounding box is 69% of the frame; its area centroid sits on the frame's center |
+| Pencil body | A barrel of radius 90 (lid ellipse 90 × 24) holding three 68-unit disks, divided by 13-unit black grooves — each the band between two parallel arcs, so its ends stand on the barrel's sides as it turns out of sight; each disk's light has radius 8, at 55% of the radius to the right, centered in the disk's visible face; a 135-unit sharpened cone, its last 50 units the gold lead, which continues the cone's straight sides |
 | Lockup | The wordmark's capitals stand 52% of the icon's height, a quarter of that height from it |
-| Social preview | 1280 × 640; the pen 330 units wide; wordmark capitals 84, tagline capitals 34 |
+| Social preview | 1280 × 640; the pencil 330 units wide; wordmark capitals 84, tagline capitals 34 |
 
-The pen fills 69% rather than more because it is a solid mass: a heavy mark
+The pencil fills 69% rather than more because it is a solid mass: a heavy mark
 needs more clear space than a line mark of the same size to look the same size.
-It is centered on its area centroid, not its bounding box. At 45° the point
+It is centered on its area centroid, not its bounding box. Tilted, the point
 reaches the box's bottom-left corner while the round lid leaves the top-right
 one empty, so the box's center sits off the mark's mass and the top-right
 reads as a gap; the centroid balances the mark the way the eye weighs it.
@@ -233,10 +239,10 @@ The four READMEs packed into the NuGet packages — the root one and those under
 shows the current banner, and every one breaks if the file moves. Its path is
 fixed.
 
-**Rules.** The 45° angle is the mark's one moving element, so it is not
-straightened: upright, the nib's outline reads as a shield. The colors are not
-swapped or recolored, and the mark is not shown below 32 px, where the disks'
-lights disappear but the stacked disks still read.
+**Rules.** The 35° tilt is the mark's one moving element, so it is not
+straightened: upright, the pencil reads as a database icon with a point added.
+The colors are not swapped or recolored, and the mark is not shown below
+32 px, where the disks' lights disappear but the stacked disks still read.
 
 ## Touchpoints
 
