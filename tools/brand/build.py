@@ -34,6 +34,7 @@ SEG, N, GROOVE = 68, 3, 13
 LIGHT_R, LIGHT_K = 8, 0.55
 BOTTOM = TOP + SEG * N
 CONE, LEAD = 135, 50
+END_DIP = 48
 TIP_R = 14
 TIP = BOTTOM + CONE
 ANGLE = 35
@@ -61,7 +62,7 @@ def pencil():
     # leaves the barrel's edges heading inward more shallowly than the point's sides,
     # so the wood opens as a wedge there. An end tangent to the sides (the barrel's
     # own ellipse) thins the wood to a sliver that small sizes render as a speck.
-    end = f"Q256 {BOTTOM + 2 * RY} {256 + RX} {BOTTOM}"
+    end = f"Q256 {BOTTOM + END_DIP} {256 + RX} {BOTTOM}"
     barrel = f"M{256 - RX} {TOP} V{BOTTOM} {end} V{TOP} Z"
 
     def groove(y):
