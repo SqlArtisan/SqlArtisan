@@ -77,9 +77,6 @@ def pencil():
     tx, ty = tangent(BOTTOM)
     run = TIP - ty
 
-    def side(y):
-        return -tx * (TIP - y) / run
-
     ux, uy = -tx, run
     ul = math.hypot(ux, uy)
     ux, uy = ux / ul, uy / ul
@@ -131,12 +128,13 @@ def pencil():
     # Each lower shape runs on under the one drawn over it, never edge to edge: two
     # anti-aliased edges on one line let the background show through as a seam. The
     # wood takes the outline only between the two cuts, and turns inward under the
-    # gold beyond them.
-    deep = lead_y + lb + 3
+    # gold beyond them. Under the lead it follows the lead's own corners, then a
+    # deeper arc between them: a straight edge inward from the side passes above the
+    # ellipse's steep end, leaving a sliver of background showing between the colors.
     wood = (
         f"M{pt(*p)} L{256 - RX + 30} {BOTTOM - 6} H{256 + RX - 30} L{pt(-p[0], p[1])} "
-        f"L{pt(-lp[0], lp[1])} L{pt(side(deep) - 8, deep)} L{pt(8 - side(deep), deep)} "
-        f"L{pt(*lp)} Z"
+        f"L{pt(-lp[0], lp[1])} L{pt(-lq[0], lq[1])} A{la:.2f} {lb + 3:.2f} 0 0 1 "
+        f"{pt(*lq)} L{pt(*lp)} Z"
     )
 
     def groove(y):
