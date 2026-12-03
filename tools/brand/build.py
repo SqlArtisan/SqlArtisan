@@ -34,6 +34,7 @@ SEG, N, GROOVE = 68, 3, 13
 LIGHT_R, LIGHT_K = 8, 0.55
 BOTTOM = TOP + SEG * N
 CONE, LEAD = 135, 50
+TIP_R = 14
 TIP = BOTTOM + CONE
 ANGLE = 35
 
@@ -75,12 +76,18 @@ def pencil():
     tx = RX * math.sqrt(1 - (RY / CONE) ** 2)
     # The lead continues the wood's sides, so the point keeps one straight outline.
     half = tx * LEAD / (CONE - ty)
+    # The point ends in an arc tangent to both sides, softened the way a used pencil
+    # wears; a larger radius eats into the gold lead.
+    theta = math.atan2(tx, CONE - ty)
+    px = TIP_R * math.cos(theta)
+    py = TIP - TIP_R * math.cos(theta) ** 2 / math.sin(theta)
+    point = (f"L{256 + px:.2f} {py:.2f} A{TIP_R} {TIP_R} 0 0 1 {256 - px:.2f} {py:.2f} Z")
     # The gold is cut where the grooves are, so no gold edge shows through
     # their anti-aliased rims.
     out = (
         f'<path d="M{256 - tx:.2f} {BOTTOM + ty:.2f} A{RX} {RY} 0 0 0 {256 + tx:.2f} '
-        f'{BOTTOM + ty:.2f} L256 {TIP} Z" fill="{GOFUN}"/>'
-        f'<path d="M{256 - half:.1f} {TIP - LEAD} H{256 + half:.1f} L256 {TIP} Z" fill="{GOLD}"/>'
+        f'{BOTTOM + ty:.2f} {point}" fill="{GOFUN}"/>'
+        f'<path d="M{256 - half:.1f} {TIP - LEAD} H{256 + half:.1f} {point}" fill="{GOLD}"/>'
         f'<defs><clipPath id="barrel"><path d="{barrel}"/></clipPath>'
         '<mask id="barrel-cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="600">'
         f'<rect width="512" height="600" fill="#fff"/><g fill="#000">{cuts}</g></mask></defs>'
