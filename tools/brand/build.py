@@ -36,7 +36,6 @@ BOTTOM = TOP + SEG * N
 CONE, LEAD = 135, 50
 CUT = 1
 TIP_R = 14
-LEAD_R = 1
 TIP = BOTTOM + CONE
 ANGLE = 35
 
@@ -85,78 +84,54 @@ def pencil():
     ul = math.hypot(ux, uy)
     ux, uy = ux / ul, uy / ul
 
-    def bisect(f, lo, hi):
-        # The point in [lo, hi] where f turns from true to false.
+    def cut(y):
+        # Below a tangent point, the band between a section's curve and the side thins
+        # to nothing, and small sizes render it as a speck of the lower color climbing
+        # the outline. The upper color runs on down the side instead, CUT at the
+        # barrel's scale, and meets the curve straight across the band.
+        a, b = section(y)
+        t_x, t_y = tangent(y)
+        c = CUT * a / RX
+        p_x, p_y = t_x + c * ux, t_y + c * uy
+
+        def gap(k):
+            x, yy = p_x + k * uy, p_y - k * ux
+            return yy - (y + b * math.sqrt(max(0.0, 1 - (x / a) ** 2))), x, yy
+
+        lo, hi = 0.0, 4 * c
         for _ in range(60):
             mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if f(mid) else (lo, mid)
-        return lo
-
-    def inward(x, y, k):
-        # k units in from (x, y) on the left side, square to it.
-        return x + k * uy, y - k * ux
-
-    # Below the barrel's tangent point, the band of wood between the end ellipse and
-    # the side thins to nothing, and small sizes render it as a white speck climbing
-    # the outline. The paint runs on CUT down the side instead, and meets the curve
-    # straight across the band.
-    t = tangent(BOTTOM)
-    p = (t[0] + CUT * ux, t[1] + CUT * uy)
-
-    def below_end(k):
-        x, y = inward(*p, k)
-        return y > BOTTOM + RY * math.sqrt(max(0.0, 1 - (x / RX) ** 2))
-
-    q = inward(*p, bisect(below_end, 0.0, 4 * CUT))
+            if gap(mid)[0] > 0:
+                lo = mid
+            else:
+                hi = mid
+        _, q_x, q_y = gap(lo)
+        return (t_x, t_y), (p_x, p_y), (q_x, q_y), a, b
 
     def pt(x, y):
         return f"{256 + x:.2f} {y:.2f}"
 
+    (t, p, q, _, _) = cut(BOTTOM)
     barrel = (
         f"M{256 - RX} {TOP} V{BOTTOM} A{RX} {RY} 0 0 0 {pt(*t)} L{pt(*p)} L{pt(*q)} "
         f"A{RX} {RY} 0 0 0 {pt(-q[0], q[1])} L{pt(-p[0], p[1])} L{pt(-t[0], t[1])} "
         f"A{RX} {RY} 0 0 0 {256 + RX} {BOTTOM} V{TOP} Z"
     )
-    # The lead's edge would meet the side the same way, a gold wedge climbing the
-    # outline. A LEAD_R arc tangent to both turns it there instead: its centre lies
-    # LEAD_R in from the side, as far down as it must go to clear the ellipse by LEAD_R.
     lead_y = TIP - LEAD
-    la, lb = section(lead_y)
-    lt = tangent(lead_y)
-    rim = [
-        (la * math.cos(th), lead_y + lb * math.sin(th))
-        for th in (math.pi / 2 + math.pi / 2 * i / 4000 for i in range(4001))
-    ]
-
-    def nearest(x, y):
-        return min(rim, key=lambda e: math.hypot(x - e[0], y - e[1]))
-
-    def centre(k):
-        return inward(lt[0] + k * ux, lt[1] + k * uy, LEAD_R)
-
-    def too_close(k):
-        x, y = centre(k)
-        e = nearest(x, y)
-        within = (x / la) ** 2 + ((y - lead_y) / lb) ** 2 < 1
-        return within or math.hypot(x - e[0], y - e[1]) < LEAD_R
-
-    k = bisect(too_close, 0.0, LEAD)
-    lp = (lt[0] + k * ux, lt[1] + k * uy)
-    lq = nearest(*centre(k))
+    (lt, lp, lq, la, lb) = cut(lead_y)
     # The point ends in an arc tangent to both sides, softened the way a used pencil
     # wears; a larger radius eats into the gold lead.
     theta = math.atan2(-tx, run)
     px = TIP_R * math.cos(theta)
     py = TIP - TIP_R * math.cos(theta) ** 2 / math.sin(theta)
     lead = (
-        f"M{pt(*lp)} A{LEAD_R} {LEAD_R} 0 0 1 {pt(*lq)} A{la:.2f} {lb:.2f} 0 0 0 "
-        f"{pt(-lq[0], lq[1])} A{LEAD_R} {LEAD_R} 0 0 1 {pt(-lp[0], lp[1])} "
-        f"L{pt(px, py)} A{TIP_R} {TIP_R} 0 0 1 {pt(-px, py)} Z"
+        f"M{pt(*lp)} L{pt(*lq)} A{la:.2f} {lb:.2f} 0 0 0 {pt(-lq[0], lq[1])} "
+        f"L{pt(-lp[0], lp[1])} L{pt(px, py)} A{TIP_R} {TIP_R} 0 0 1 {pt(-px, py)} Z"
     )
     # Each lower shape runs on under the one drawn over it, never edge to edge: two
     # anti-aliased edges on one line let the background show through as a seam. The
-    # wood takes the outline only between the paint and the lead, and turns inward
-    # under the gold beyond them.
+    # wood takes the outline only between the two cuts, and turns inward under the
+    # gold beyond them.
     deep = lead_y + lb + 3
     wood = (
         f"M{pt(*p)} L{256 - RX + 30} {BOTTOM - 6} H{256 + RX - 30} L{pt(-p[0], p[1])} "
