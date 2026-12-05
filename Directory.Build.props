@@ -7,7 +7,6 @@
   -->
   <PropertyGroup>
     <VersionPrefix>1.0.0</VersionPrefix>
-    <VersionSuffix>rc.4</VersionSuffix>
   </PropertyGroup>
 
   <!--
@@ -64,7 +63,7 @@
                          Or '$(MSBuildProjectName)' == 'SqlArtisan.Dapper'
                          Or '$(MSBuildProjectName)' == 'SqlArtisan.TableClassGen'">
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>1.0.0-rc.1</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>1.0.0-rc.4</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <!--

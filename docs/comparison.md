@@ -158,8 +158,8 @@ pooled `ArrayPool<T>`. In the project's
 it allocated the least among the query builders tested — a firm lead; only a
 hand-written `StringBuilder` (no compile-checked names, no dialect handling)
 was lighter. Its build time was in the range of the other lightweight
-builders — across three runs Sqlify beat both SqlArtisan entrants in two,
-Dapper.SqlBuilder in one, and no builder in the third — and an order of
+builders — across three runs Dapper.SqlBuilder beat both SqlArtisan entrants
+in one, and no builder in the other two — and an order of
 magnitude below linq2db's and SqlKata's.
 See the
 [benchmark table in the README](https://github.com/SqlArtisan/SqlArtisan/blob/main/README.md#performance)

@@ -9,11 +9,9 @@ from its provider type, and passes the text and bind parameters to Dapper.
 
 ## Installation
 
-Packages are pre-release, so pass `--prerelease`:
-
 ```bash
-dotnet add package SqlArtisan --prerelease
-dotnet add package SqlArtisan.Dapper --prerelease
+dotnet add package SqlArtisan
+dotnet add package SqlArtisan.Dapper
 ```
 
 `SqlArtisan.Dapper` pulls in Dapper itself; your ADO.NET provider (Npgsql,

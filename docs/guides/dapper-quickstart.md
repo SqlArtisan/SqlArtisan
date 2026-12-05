@@ -19,8 +19,8 @@ classes and the queries themselves.
 ## 1. Install the packages
 
 ```bash
-dotnet add package SqlArtisan --prerelease          # core query builder
-dotnet add package SqlArtisan.Dapper --prerelease   # Dapper execution extensions
+dotnet add package SqlArtisan          # core query builder
+dotnet add package SqlArtisan.Dapper   # Dapper execution extensions
 ```
 
 `SqlArtisan.Dapper` pulls in Dapper itself; your ADO.NET provider (Npgsql,
@@ -38,9 +38,9 @@ column names.
 SQL Server and writes one class file per table:
 
 ```bash
-dotnet new tool-manifest                                  # once per repository
-dotnet tool install SqlArtisan.TableClassGen --prerelease
-dotnet sa-tableclassgen    # interactive: connection info → namespace → output directory
+dotnet new tool-manifest                     # once per repository
+dotnet tool install SqlArtisan.TableClassGen
+dotnet sa-tableclassgen                      # interactive: connection info → namespace → output directory
 ```
 
 The manifest pins the tool's version in the repository: a generated file needs a

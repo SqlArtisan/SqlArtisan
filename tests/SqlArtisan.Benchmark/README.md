@@ -97,28 +97,30 @@ float free of any direct pin, so a restore can move them without touching the
 csproj. Other transitive packages in the measured path (EF Core's caching
 assemblies) move in lockstep with the direct pin above them. EF Core's
 `Relational` assembly is pinned directly: left to the PostgreSQL provider, it
-resolves an older 10.0 patch than EF Core's own.
+resolves an older 10.0 patch than EF Core's own. EF Core and its PostgreSQL
+provider stay on 10.0 although 11.0 is out: their 11.0 packages target
+`net11.0` only, which this `net10.0` project cannot reference.
 
 | Package | Version | |
 |---|---|---|
 | BenchmarkDotNet | 0.15.8 | |
-| Dapper.SqlBuilder | 2.1.89 | |
+| Dapper.SqlBuilder | 2.1.100 | |
 | InterpolatedSql | 2.5.1 | |
 | linq2db | 6.6.0 | |
 | Microsoft.EntityFrameworkCore | 10.0.15 | |
 | Microsoft.EntityFrameworkCore.Relational | 10.0.15 | |
-| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.3 | |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | |
 | Sqlify | 0.3.14 | |
 | SqlKata | 4.0.1 | |
-| Dapper | 2.1.89 | transitive; `DynamicParameters` is measured by the baseline, Dapper.SqlBuilder and `SqlArtisan+Dapper` |
-| Npgsql | 10.0.3 | transitive; under the EF Core reference |
+| Dapper | 2.1.100 | transitive; `DynamicParameters` is measured by the baseline, Dapper.SqlBuilder and `SqlArtisan+Dapper` |
+| Npgsql | 10.0.4 | transitive; under the EF Core reference |
 
 The runtime is part of this list too: the project targets `net10.0`, and the
 root README's figures were taken on .NET 10.0.15 with SDK 10.0.109. The
 lightweight entrants allocate the same bytes on every run, so on the same
-runtime a fresh run reproduces the *Allocated* column. Times do not travel:
+runtime a fresh run reproduces their *Allocated* figures. Times do not travel:
 across three runs on the measuring machine an entrant's time varied by up to
-about 40%, enough to reorder entrants whose times are close. Compare a fresh
+about 43%, enough to reorder entrants whose times are close. Compare a fresh
 run's times against another fresh run on the same machine, not against the
 published table.
 
@@ -126,5 +128,4 @@ published table.
 
 The allocation column is the firm one — the lightweight builders allocate the
 same bytes every run. Treat the timing order as directional: run-to-run variance
-grows for the heavier entrants, and it grows further on any host you do not
-control.
+is wide on the measuring machine, and wider on any host you do not control.
