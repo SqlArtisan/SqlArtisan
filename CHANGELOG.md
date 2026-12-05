@@ -5,12 +5,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-05
 ### Docs
 - The README's Context7 badge and the AI assistants guide name the library's
   Context7 ID as `/sqlartisan/sqlartisan`, under which Context7 now indexes
   it; the old `/h-tacayama/sqlartisan` ID no longer resolves. `context7.json`
   stops indexing `tools/`, whose maintainer scripts and brand-build steps
   are not usage documentation.
+- The installation instructions no longer pass `--prerelease`: 1.0.0 is the
+  first stable release, and the README's NuGet badges show the latest stable
+  version.
+- The README's performance table is re-measured against each compared library's
+  latest release for .NET 10, among them Dapper 2.1.100 and the EF Core 10
+  PostgreSQL provider 10.0.4; EF Core 11 targets .NET 11 only. SqlArtisan still
+  allocates the least among the builders, and its build time still sits among
+  the lightweight builders: across three runs Dapper.SqlBuilder beat both of
+  its entrants in one, and no builder in the other two.
 
 ### Build
 - Every package's icon, the README banner and the logos show a new mark: a

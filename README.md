@@ -70,26 +70,24 @@ Building a statement costs little — see [Performance](#performance).
 
 | Package                    | Description                                                                                                                                              | NuGet                                                                                                                                | Downloads                                                                                                                      |
 | :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
-| `SqlArtisan`               | The query builder, with the opt-in Roslyn analyzer that flags dialect and schema mistakes at build time.                                                 | [![NuGet](https://img.shields.io/nuget/vpre/SqlArtisan.svg)](https://www.nuget.org/packages/SqlArtisan/)                             | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan)](https://www.nuget.org/packages/SqlArtisan/)                             |
-| `SqlArtisan.Dapper`        | Runs SqlArtisan-built statements through Dapper's Query and Execute verbs, built for the connection's dialect.                                           | [![NuGet](https://img.shields.io/nuget/vpre/SqlArtisan.Dapper.svg)](https://www.nuget.org/packages/SqlArtisan.Dapper/)               | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan.Dapper)](https://www.nuget.org/packages/SqlArtisan.Dapper/)               |
-| `SqlArtisan.ArrayBind`     | Runs SqlArtisan-built INSERT/UPDATE/DELETE statements for many rows in one Oracle round trip via ODP.NET array binding.                                  | [![NuGet](https://img.shields.io/nuget/vpre/SqlArtisan.ArrayBind.svg)](https://www.nuget.org/packages/SqlArtisan.ArrayBind/)         | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan.ArrayBind)](https://www.nuget.org/packages/SqlArtisan.ArrayBind/)         |
-| `SqlArtisan.TableClassGen` | A .NET tool that generates table classes from a live database, so column names are compile-checked, and reports where they have drifted from the schema. | [![NuGet](https://img.shields.io/nuget/vpre/SqlArtisan.TableClassGen.svg)](https://www.nuget.org/packages/SqlArtisan.TableClassGen/) | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan.TableClassGen)](https://www.nuget.org/packages/SqlArtisan.TableClassGen/) |
+| `SqlArtisan`               | The query builder, with the opt-in Roslyn analyzer that flags dialect and schema mistakes at build time.                                                 | [![NuGet](https://img.shields.io/nuget/v/SqlArtisan.svg)](https://www.nuget.org/packages/SqlArtisan/)                                | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan)](https://www.nuget.org/packages/SqlArtisan/)                             |
+| `SqlArtisan.Dapper`        | Runs SqlArtisan-built statements through Dapper's Query and Execute verbs, built for the connection's dialect.                                           | [![NuGet](https://img.shields.io/nuget/v/SqlArtisan.Dapper.svg)](https://www.nuget.org/packages/SqlArtisan.Dapper/)                  | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan.Dapper)](https://www.nuget.org/packages/SqlArtisan.Dapper/)               |
+| `SqlArtisan.ArrayBind`     | Runs SqlArtisan-built INSERT/UPDATE/DELETE statements for many rows in one Oracle round trip via ODP.NET array binding.                                  | [![NuGet](https://img.shields.io/nuget/v/SqlArtisan.ArrayBind.svg)](https://www.nuget.org/packages/SqlArtisan.ArrayBind/)            | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan.ArrayBind)](https://www.nuget.org/packages/SqlArtisan.ArrayBind/)         |
+| `SqlArtisan.TableClassGen` | A .NET tool that generates table classes from a live database, so column names are compile-checked, and reports where they have drifted from the schema. | [![NuGet](https://img.shields.io/nuget/v/SqlArtisan.TableClassGen.svg)](https://www.nuget.org/packages/SqlArtisan.TableClassGen/)    | [![Nuget](https://img.shields.io/nuget/dt/SqlArtisan.TableClassGen)](https://www.nuget.org/packages/SqlArtisan.TableClassGen/) |
 
 ### Installation
 
-Packages are pre-release, so pass `--prerelease`:
-
 ```bash
-dotnet add package SqlArtisan --prerelease           # core query builder
-dotnet add package SqlArtisan.Dapper --prerelease    # optional: Dapper execution
-dotnet add package SqlArtisan.ArrayBind --prerelease # optional: Oracle array-bind execution
+dotnet add package SqlArtisan           # core query builder
+dotnet add package SqlArtisan.Dapper    # optional: Dapper execution
+dotnet add package SqlArtisan.ArrayBind # optional: Oracle array-bind execution
 ```
 
 To generate table classes from an existing database, install `SqlArtisan.TableClassGen` as a local tool, pinned in the repository that holds the generated classes. Its [README](https://github.com/SqlArtisan/SqlArtisan/blob/main/src/SqlArtisan.TableClassGen/README.md) covers its options and `--check`, which reports where the classes have drifted from the live schema.
 
 ```bash
-dotnet new tool-manifest                                  # once per repository
-dotnet tool install SqlArtisan.TableClassGen --prerelease
+dotnet new tool-manifest                     # once per repository
+dotnet tool install SqlArtisan.TableClassGen
 ```
 
 ### Quick Start
@@ -227,21 +225,21 @@ Every entrant builds the same query's SQL string **and** its bind parameters, me
 
 | Builder | Parameters | Mean | Allocated |
 | :--- | :--- | ---: | ---: |
-| `StringBuilder` (baseline¹) | Dapper `DynamicParameters` | 305.2 ns | 1.87 KB |
-| **SqlArtisan** | its own (`SqlParameters`) | 1,227.1 ns | **2.23 KB** |
-| **SqlArtisan** | Dapper `DynamicParameters` | 1,100.4 ns | 2.85 KB |
-| Sqlify | its own | 975.4 ns | 3.13 KB |
-| Dapper.SqlBuilder | Dapper `DynamicParameters` | 1,261.6 ns | 4.80 KB |
-| InterpolatedSql | its own | 1,386.7 ns | 4.95 KB |
-| linq2db | its own | 21,070.9 ns | 14.92 KB |
-| SqlKata | its own | 38,031.3 ns | 54.01 KB |
-| EF Core (ORM reference²) | the `DbCommand`'s | 25,648.2 ns | 15.71 KB |
+| `StringBuilder` (baseline¹) | Dapper `DynamicParameters` | 261.8 ns | 1.87 KB |
+| **SqlArtisan** | its own (`SqlParameters`) | 990.8 ns | **2.23 KB** |
+| **SqlArtisan** | Dapper `DynamicParameters` | 1,340.6 ns | 2.85 KB |
+| Sqlify | its own | 1,083.3 ns | 3.13 KB |
+| Dapper.SqlBuilder | Dapper `DynamicParameters` | 1,114.0 ns | 4.80 KB |
+| InterpolatedSql | its own | 1,742.9 ns | 4.95 KB |
+| linq2db | its own | 20,261.6 ns | 14.77 KB |
+| SqlKata | its own | 34,023.6 ns | 53.94 KB |
+| EF Core (ORM reference²) | the `DbCommand`'s | 26,155.6 ns | 15.88 KB |
 
-The lightweight builders allocate the same bytes every run; times do not repeat. Across three runs an entrant's time varied by up to about 40%: Sqlify beat both SqlArtisan entrants in two, Dapper.SqlBuilder in one, and no builder in the third. The table shows one run, builders sorted by allocation. *Parameters* is the collection an entrant's bind values end up in: SqlArtisan appears twice, once with its own and once converted to Dapper's, the form `SqlArtisan.Dapper` passes on.
+The lightweight builders allocate the same bytes every run; times do not repeat. Across three runs an entrant's time varied by up to about 43%: Dapper.SqlBuilder beat both SqlArtisan entrants in one, and no builder in the other two. The table shows one run, builders sorted by allocation. *Parameters* is the collection an entrant's bind values end up in: SqlArtisan appears twice, once with its own and once converted to Dapper's, the form `SqlArtisan.Dapper` passes on.
 
 ¹ Raw `StringBuilder` + Dapper `DynamicParameters` — the floor, with no type safety or dialect handling. ² EF Core is a full-ORM **reference** (different work, caches compiled queries), shown only for scale.
 
-*Measured 2026-11-20 on .NET 10.0.15 (SDK 10.0.109) with BenchmarkDotNet 0.15.8, i5-1135G7 / 16 GB / Windows 11 25H2, PostgreSQL dialect. Query shape, library versions, each row's benchmark method, and re-run instructions are in the [benchmark project's README](https://github.com/SqlArtisan/SqlArtisan/blob/main/tests/SqlArtisan.Benchmark/README.md).*
+*Measured 2026-12-05 on .NET 10.0.15 (SDK 10.0.109) with BenchmarkDotNet 0.15.8, i5-1135G7 / 16 GB / Windows 11 26H2, PostgreSQL dialect. Query shape, library versions, each row's benchmark method, and re-run instructions are in the [benchmark project's README](https://github.com/SqlArtisan/SqlArtisan/blob/main/tests/SqlArtisan.Benchmark/README.md).*
 
 ---
 

@@ -11,11 +11,9 @@ Supported databases: MySQL, Oracle, PostgreSQL, SQLite, SQL Server.
 Install `sa-tableclassgen` as a local tool, pinned in the repository that holds the
 generated classes:
 
-*(Note: These packages are currently in their pre-release phase, so use the --prerelease flag when installing.)*
-
 ```bash
 dotnet new tool-manifest          # once per repository
-dotnet tool install SqlArtisan.TableClassGen --prerelease
+dotnet tool install SqlArtisan.TableClassGen
 dotnet sa-tableclassgen --help    # a local tool runs through dotnet
 ```
 

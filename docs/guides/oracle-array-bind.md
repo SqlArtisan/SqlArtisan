@@ -23,11 +23,10 @@ It builds no SQL itself — every statement comes from `SqlArtisan`.
 
 ## 1. Install the package
 
-The package is pre-release, so pass `--prerelease`. It pulls
-`Oracle.ManagedDataAccess.Core` (ODP.NET) transitively.
+The package pulls `Oracle.ManagedDataAccess.Core` (ODP.NET) transitively.
 
 ```bash
-dotnet add package SqlArtisan.ArrayBind --prerelease
+dotnet add package SqlArtisan.ArrayBind
 ```
 
 ## 2. Build one statement per row

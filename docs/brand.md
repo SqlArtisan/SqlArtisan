@@ -252,10 +252,10 @@ Where the brand is applied, and the gaps found while drafting this page.
 |---|---|---|
 | GitHub organization | Profile picture (`avatar.png`), which GitHub shows beside the repository's name; description; URL (the nuget.org page) | — |
 | GitHub repository | Description (the `SqlArtisan` package's), topics, homepage (the nuget.org page), social preview | — |
-| NuGet packages (4) | Icon, description, tags, README, the reserved `SqlArtisan` ID prefix (its check mark on every package) | Each package's README opens with the banner; `SqlArtisan` shows the repository's, the others their own. All of it but the prefix, reserved on nuget.org itself, lands in the next package version |
+| NuGet packages (4) | Icon, description, tags, README (opening with the banner; `SqlArtisan` shows the repository's, the others their own), the reserved `SqlArtisan` ID prefix (its check mark on every package) | — |
 | README | The banner in place of a title (a PNG on its own panel: nuget.org shows no inline HTML and no relative image path, so no light/dark switch), promise, pillars | — |
 | docs/ | Voice | — |
-| Articles and announcements | Positioning, audience order | None yet; 1.0.0 is the planned launch point |
+| Articles and announcements | Positioning, audience order | None yet; 1.0.0 is the launch point |
 
 The three opening summaries each have one job, so they do not drift into
 near-copies. The repository description is the `SqlArtisan` package's, read
@@ -266,5 +266,4 @@ SqlArtisan?* answers the pains listed above it, one each, and repeats no
 summary. Each row of the README's Packages table is its package's
 description, shortened to what the table has room for.
 
-NuGet metadata ships only with a new package version, and any change under
-`src/` requires a new release candidate before 1.0.0.
+NuGet metadata ships only with a new package version.
