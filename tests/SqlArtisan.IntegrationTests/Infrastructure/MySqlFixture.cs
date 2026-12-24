@@ -27,7 +27,7 @@ public sealed class MySqlFixture : IAsyncLifetime, IContainerFixture
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync();
+        await _container.StartOrReportAsync();
         using IDbConnection connection = OpenConnection();
         TestSchema.Apply(connection, TestSchema.StandardDdl);
     }
